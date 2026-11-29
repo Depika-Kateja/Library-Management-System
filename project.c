@@ -55,6 +55,10 @@ void IssueBook();
 void ReturnBook();
 void AddMember();
 void ExitProgram();
+void SaveBooks();
+void SaveMembers();
+void SaveIssues();
+void LoadData();
 
 // returns integer
 int FindBook(int id);
@@ -66,7 +70,83 @@ void ReadString(char str[], int size);
 
 // function definitions
 
+void SaveBooks()
+{
+    FILE *fp = fopen("books.txt", "w");
+    int i;
+    if (fp == NULL) {
+        printf("Error saving books!\n");
+        return;
+    }
+    for (i = 0; i < bookCount; i++)
+        fprintf(fp, "%d|%s|%s|%d|%d\n", books[i].id, books[i].title,
+                books[i].author, books[i].totalCopies, books[i].availableCopies);
+    fclose(fp);
+}
 
+void SaveMembers()
+{
+    FILE *fp = fopen("members.txt", "w");
+    int i;
+    if (fp == NULL) {
+        printf("Error saving members!\n");
+        return;
+    }
+    for (i = 0; i < memberCount; i++)
+        fprintf(fp, "%d|%s\n", members[i].id, members[i].name);
+    fclose(fp);
+}
+
+void SaveIssues()
+{
+    FILE *fp = fopen("issues.txt", "w");
+    int i;
+    if (fp == NULL) {
+        printf("Error saving issue records!\n");
+        return;
+    }
+    for (i = 0; i < issueCount; i++)
+        fprintf(fp, "%d|%d|%d\n", issues[i].bookID, issues[i].memberID, issues[i].active);
+    fclose(fp);
+}
+
+void LoadData()
+{
+    FILE *fp;
+    char line[300];
+
+    fp = fopen("books.txt", "r");
+    if (fp != NULL) {
+        while (bookCount < MAX_BOOKS && fgets(line, sizeof(line), fp)) {
+            if (sscanf(line, "%d|%99[^|]|%99[^|]|%d|%d",
+                &books[bookCount].id, books[bookCount].title, books[bookCount].author,
+                &books[bookCount].totalCopies, &books[bookCount].availableCopies) == 5)
+                bookCount++;
+        }
+        fclose(fp);
+    }
+
+    fp = fopen("members.txt", "r");
+    if (fp != NULL) {
+        while (memberCount < MAX_MEMBERS && fgets(line, sizeof(line), fp)) {
+            if (sscanf(line, "%d|%99[^\n]", &members[memberCount].id,
+                members[memberCount].name) == 2)
+                memberCount++;
+        }
+        fclose(fp);
+    }
+
+    fp = fopen("issues.txt", "r");
+    if (fp != NULL) {
+        while (issueCount < MAX_ISSUES && fgets(line, sizeof(line), fp)) {
+            if (sscanf(line, "%d|%d|%d", &issues[issueCount].bookID,
+                &issues[issueCount].memberID, &issues[issueCount].active) == 3)
+                issueCount++;
+        }
+        fclose(fp);
+    }
+    printf("\nSaved data loaded successfully (if previous files existed).\n");
+}
 /* clears extra input from keyboard that might be left after scanf function*/
 
 void ClearInput()
@@ -185,6 +265,7 @@ void AddBook()
     bookCount++;
 
     printf("\nBook added successfully!\n");
+	SaveBooks();
 }
 
 /* 2. delete book */
@@ -220,6 +301,7 @@ void DeleteBook()
     bookCount--;
 
     printf("Book deleted successfully!\n");
+	SaveBooks();
 }
 
 /* 3. Search books */
@@ -462,6 +544,8 @@ void IssueBook()
     books[bookIndex].availableCopies--;
 
     printf("\nBook issued successfully!\n");
+	SaveBooks();
+	SaveIssues();
     printf("Book: %s\n", books[bookIndex].title);
     printf("Member: %s\n", members[memberIndex].name);
 }
@@ -503,6 +587,8 @@ void ReturnBook()
             books[bookIndex].availableCopies++;
 
             printf("\nBook returned successfully!\n");
+			SaveBooks();
+			SaveIssues();
             printf("Book: %s\n", books[bookIndex].title);
 
             found = 1;
@@ -547,13 +633,17 @@ void AddMember()
     memberCount++;
 
     printf("\nMember added successfully!\n");
+	SaveMembers();
 }
 
 
 /* 11. exit function */
 
 void ExitProgram()
-{
+{	
+	SaveBooks();
+	SaveMembers();
+	SaveIssues();
     printf("\nThank you for using the Library Management System!\n");
     exit(0);
     /* stdlib provides exit as a built in function used to exit the program */
@@ -565,6 +655,7 @@ void ExitProgram()
 int main()
 {
 	password();
+	LoadData();
     int choice;
 	/* use do while loop for menu as it needs to be executed atleast once */
     do
