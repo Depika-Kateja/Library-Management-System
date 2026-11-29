@@ -1,6 +1,6 @@
 #include <stdio.h> //has library functions like printf,scanf,getchar,fgets
 #include <string.h> //has library functions like strcmp,strcspn
-#include <stdlib.h>
+#include <stdlib.h>//exit functions
 
 //constants don't change their values unlike variables. The preprocessor replaces them with their value before compilation.
 #define MAX_BOOKS 100
